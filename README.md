@@ -1,49 +1,74 @@
-# voice-lora
+# I fine-tuned a voice model on my own voice for $6.61
 
-I fine-tuned a text-to-speech model on my own voice for $6.61.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/waves-dark.svg">
+  <img src="images/waves-light.svg" width="100%" alt="Waveforms of the same sentence, once in my real voice in red and once in the cloned voice in blue">
+</picture>
 
-It is a LoRA on [VoxCPM2](https://github.com/OpenBMB/VoxCPM), trained on about ten minutes of iPhone audio, on one L40S GPU at [Modal](https://modal.com). Once trained, it speaks any text in my voice, without needing a clip of me.
+The same sentence, said by me and by the model. The model gets only the text, never a clip of me.
 
-Full write-up with sound: [sankalpsingh.com/writing/voice-finetune](https://sankalpsingh.com/writing/voice-finetune)
+**Listen to other lines:** [my real voice](audio/my_voice.mp3) · [cloned voice](audio/cloned_voice.mp3) · [a longer script I never recorded](audio/agi_cloned.mp3)
 
-## Listen
+The full story, with sound and live graphs, is on [my website](https://sankalpsingh.com/writing/voice-finetune).
 
-| | |
-|---|---|
-| My real voice | [my_voice.mp3](audio/my_voice.mp3) |
-| Cloned voice | [cloned_voice.mp3](audio/cloned_voice.mp3) |
-| Cloned voice, long | [agi_cloned.mp3](audio/agi_cloned.mp3) |
-| The same line at each saved step | [200](audio/step200.mp3), [400](audio/step400.mp3), [600](audio/step600.mp3), [800](audio/step800.mp3), [1,000](audio/step1000.mp3), [1,200](audio/step1200.mp3) |
+## The data
 
-## Setup
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/clips-dark.svg">
+  <img src="images/clips-light.svg" width="100%" alt="Four recordings cut into 62 clips: 1.8, 2.2, 3.6 and 3.0 minutes">
+</picture>
 
-| | |
-|---|---|
-| Base model | VoxCPM2, 2B parameters, all frozen |
-| Adapters | LoRA on query, key, value and output in all 48 layers: 192 adapters, 18M parameters, 72 MB |
-| Rank and alpha | 32 and 32 |
-| Data | about 10 minutes in short clips, transcripts corrected by hand |
-| Training | 1,200 steps, 16 clips per step, learning rate 2e-4, about 25 minutes |
-| Cost | $6.61 for all three training runs |
+I talked into my iPhone four times and cut the audio at the pauses. That gave 62 clips, about ten minutes in total. Whisper wrote the first transcripts and I corrected them by hand.
 
-## Results
+## The model
 
-| Step | Loss on held-back clips | Voice match |
-|---|---|---|
-| 200 | 0.934 | 0.55 |
-| 400 | 0.927 | 0.62 |
-| 600 | 0.924 | 0.61 |
-| 800 | 0.970 | 0.62 |
-| **1,000** | 0.973 | **0.64** |
-| 1,200 | 0.986 | 0.63 |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/layers-dark.svg">
+  <img src="images/layers-light.svg" width="100%" alt="48 frozen layers in three stacks of 28, 8 and 12, with four trained adapters in every layer">
+</picture>
 
-My real clips score 0.62 against each other. I kept step 1,000. The first two runs also learned the background noise of my room, so the last run used cleaned clips.
+The base is [VoxCPM2](https://github.com/OpenBMB/VoxCPM), an open model with 2 billion parameters. Each blue bar is a layer I left frozen. Each red dot is a LoRA adapter I trained, 192 in total.
 
-Limits: each step was scored on six samples only, and the six held-back clips also helped choose the final step.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/adapter-dark.svg">
+  <img src="images/adapter-light.svg" width="100%" alt="Animated diagram: the input goes through the frozen matrix W, and also through the small matrices A and B. The two results are added.">
+</picture>
 
-## Run it on your own voice
+Inside one adapter, A squeezes the signal down to 32 numbers and B expands it again. The result is added to the frozen output. All the adapters together are 18 million numbers in a 72 MB file.
 
-You need Python, ffmpeg and a Modal account. Log in with `modal token new`, which keeps the token outside this folder.
+## The training
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/training-dark.svg">
+  <img src="images/training-light.svg" width="100%" alt="Loss on unheard clips falls to 0.924 at step 600, then rises to 0.986. Training loss falls to about 0.79. Voice match rises from 0.55 to a best of 0.64 at step 1,000. My real clips score 0.62.">
+</picture>
+
+One run is 1,200 steps, about 25 minutes on one L40S GPU. After step 600 the loss on unheard clips goes up, a sign of memorising, but the voice match is best at step 1,000. That is the version I kept.
+
+**Hear it learn the same line:** [step 200](audio/step200.mp3) · [400](audio/step400.mp3) · [600](audio/step600.mp3) · [800](audio/step800.mp3) · [1,000](audio/step1000.mp3) · [1,200](audio/step1200.mp3)
+
+These scores come from six samples per step, so small differences don't mean much.
+
+## The noise problem
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/noise-dark.svg">
+  <img src="images/noise-light.svg" width="100%" alt="Background noise in one test line. Runs 1 and 2 get noisier during training, up to about minus 16 dB. Run 3, trained on cleaned clips, stays between minus 35 and minus 41 dB.">
+</picture>
+
+One test line kept coming out noisy, and more audio didn't fix it. Two of my recordings had background noise, and the model had learned it as part of my voice. I cleaned the clips and trained again with the same settings.
+
+**Before cleaning**
+
+<img src="images/sound-noisy.png" width="100%" alt="Spectrogram of the noisy version: a grey haze of noise fills the gaps between words">
+
+**After cleaning**
+
+<img src="images/sound-clean.png" width="100%" alt="Spectrogram of the cleaned version: much less haze between words">
+
+## Train it on your own voice
+
+You need Python, ffmpeg and a [Modal](https://modal.com) account. Log in with `modal token new`.
 
 ```bash
 pip install modal numpy soundfile
@@ -61,14 +86,6 @@ modal run evalv.py --run myvoice                    # score every saved step
 modal run say.py --d say/demo --run myvoice         # speaks say/demo/script.txt
 ```
 
-`app.py` holds the shared transcription image. `noise.py`, `noise_score.py` and `tune.py` are for checking noise and speaking settings.
+`python figures.py` redraws the graphs from the numbers in `results/`.
 
-## Not in this repo
-
-My training recordings, their transcripts and the trained voice are private. `.gitignore` allows only the files listed in it.
-
-Only clone a voice if that person said yes.
-
-## Credit
-
-[VoxCPM2](https://github.com/OpenBMB/VoxCPM) is by OpenBMB.
+My recordings, transcripts and the trained voice are not in this repo. Only clone a voice if that person said yes.

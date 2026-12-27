@@ -4,6 +4,7 @@
 !/README.md
 !/*.py
 !/audio/
+!/images/
 !/results/
 .env*
 *.pem
