@@ -22,16 +22,6 @@ def dot(x, y, color, c, r=5):
     return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{color}" stroke="{c["bg"]}" stroke-width="2"/>'
 
 
-def waves(c):
-    o = []
-    for row, (key, name, color) in enumerate((("me", "My real voice", c["me"]), ("model", "Cloned voice", c["model"]))):
-        y = 95 + row * 150; o.append(text(0, y - 62, name, color, 19, weight=600))
-        peaks = [p for phrase in W[key] for p in phrase + [0, 0]][:-2]; step = 880 / len(peaks)
-        for i, p in enumerate(peaks):
-            if p: o.append(f'<rect x="{i * step:.1f}" y="{y - p * .46:.1f}" width="{step * .62:.1f}" height="{p * .92:.1f}" rx="{step * .3:.1f}" fill="{color}"/>')
-    return 300, o
-
-
 def clips(c):
     o, total = [], sum(s for _, s in W["clips"])
     recs = sorted({r for r, _ in W["clips"]})
@@ -109,7 +99,7 @@ def noise(c):
 
 if __name__ == "__main__":
     os.makedirs("images", exist_ok=True)
-    for f in (waves, clips, layers, adapter, training, noise):
+    for f in (clips, layers, adapter, training, noise):
         for theme, c in THEMES.items():
             h, o = f(c)
             open(f"images/{f.__name__}-{theme}.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 888 {h + 8}" font-family="{FONT}">' + "".join(o) + "</svg>")

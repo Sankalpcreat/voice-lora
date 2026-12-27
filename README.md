@@ -1,15 +1,8 @@
 # I fine-tuned a voice model on my own voice for $6.61
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/waves-dark.svg">
-  <img src="images/waves-light.svg" width="100%" alt="Waveforms of the same sentence, once in my real voice in red and once in the cloned voice in blue">
-</picture>
+<a href="images/launch.mp4"><img src="images/launch.webp" width="100%" alt="Launch video: I just trained a model on my voice for $6. My real voice speaks first, then the cloned voice."></a>
 
-The same sentence, said by me and by the model. The model gets only the text, never a clip of me.
-
-**Listen to other lines:** [my real voice](audio/my_voice.mp3) · [cloned voice](audio/cloned_voice.mp3) · [a longer script I never recorded](audio/agi_cloned.mp3)
-
-The full story, with sound and live graphs, is on [my website](https://sankalpsingh.com/writing/voice-finetune).
+[Watch it with sound](images/launch.mp4)
 
 ## The data
 
