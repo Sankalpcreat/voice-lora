@@ -1,0 +1,16 @@
+# Only the files listed here can be committed. Everything else stays on this computer.
+/*
+!/.gitignore
+!/README.md
+!/*.py
+!/audio/
+!/results/
+.env*
+*.pem
+*.key
+*.wav
+*.m4a
+*.qta
+*.safetensors
+__pycache__/
+.DS_Store
