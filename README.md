@@ -1,8 +1,6 @@
 # I fine-tuned a voice model on my own voice for $6.61
 
-<a href="images/launch.mp4"><img src="images/launch.webp" width="100%" alt="Launch video: I just trained a model on my voice for $6. My real voice speaks first, then the cloned voice."></a>
-
-[Watch it with sound](images/launch.mp4)
+https://github.com/user-attachments/assets/6df06864-3349-4633-b249-24b09232eb74
 
 ## The data
 
